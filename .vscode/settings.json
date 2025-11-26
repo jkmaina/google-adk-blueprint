@@ -1,0 +1,17 @@
+{
+    // --- General Python Settings ---
+    "[python]": {
+        "editor.defaultFormatter": "ms-python.black-formatter",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
+    },
+
+    // --- Linter Settings (Ruff Native Server) ---
+    "ruff.enable": true,
+    "ruff.lint.select": ["E", "F", "I"],  // Enable error, fatal, and import rules
+    
+    // --- Tell VS Code to use the virtual environment ---
+    "python.defaultInterpreterPath": "${workspaceFolder}/venv/bin/python"
+}

@@ -1,0 +1,104 @@
+{
+  "conversation_flow": {
+    "total_turns": 0,
+    "user_messages": 0,
+    "agent_responses": 4,
+    "tool_interactions": 4,
+    "conversation_pattern": []
+  },
+  "tool_usage": {
+    "tools_used": [
+      "get_user_info",
+      "calculate_math"
+    ],
+    "tool_call_sequence": [
+      {
+        "tool": "get_user_info",
+        "timestamp": 1760298277.767124,
+        "args": {
+          "info_type": "name"
+        }
+      },
+      {
+        "tool": "get_user_info",
+        "timestamp": 1760298277.767124,
+        "args": {
+          "info_type": "age"
+        }
+      },
+      {
+        "tool": "get_user_info",
+        "timestamp": 1760298277.767124,
+        "args": {
+          "info_type": "location"
+        }
+      },
+      {
+        "tool": "calculate_math",
+        "timestamp": 1760298282.086295,
+        "args": {
+          "expression": "100 / 4"
+        }
+      }
+    ],
+    "tool_success_rate": {
+      "get_user_info": {
+        "success": 1,
+        "total": 3
+      },
+      "calculate_math": {
+        "success": 1,
+        "total": 1
+      }
+    },
+    "tool_response_times": {
+      "get_user_info": [
+        1.2336411476135254,
+        1.2336411476135254,
+        1.2336411476135254
+      ],
+      "calculate_math": [
+        1.0621531009674072
+      ]
+    }
+  },
+  "state_changes": {
+    "total_state_changes": 1,
+    "state_keys_modified": [
+      "calculation_history",
+      "last_calculation"
+    ],
+    "state_evolution": [
+      {
+        "timestamp": 1760298283.148448,
+        "event_id": "f571c589-bb8f-4dd2-bc17-2ca4429c7871",
+        "changes": {
+          "calculation_history": [
+            {
+              "expression": "100 / 4",
+              "result": 25.0
+            }
+          ],
+          "last_calculation": 25.0
+        },
+        "state_snapshot": {
+          "calculation_history": [
+            {
+              "expression": "100 / 4",
+              "result": 25.0
+            }
+          ],
+          "last_calculation": 25.0
+        }
+      }
+    ],
+    "state_prefixes": {
+      "app": 0,
+      "user": 0,
+      "temp": 0,
+      "session": 2
+    }
+  },
+  "event_count": 8,
+  "duration": 6.834813117980957
+}

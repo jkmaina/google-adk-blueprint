@@ -1,0 +1,26 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "ADK: Launch Web UI (Select Chapter)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "google.adk.cli",
+            "args": [
+                "web",
+                "${workspaceFolder}/chapter${input:chapterNumber}"
+            ],
+            "jinja": true,
+            "justMyCode": true,
+            "console": "integratedTerminal"
+        }
+    ],
+    "inputs": [
+        {
+            "id": "chapterNumber",
+            "type": "promptString",
+            "description": "Enter chapter number (1-20):",
+            "default": "1"
+        }
+    ]
+}

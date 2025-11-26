@@ -1,0 +1,6 @@
+google-adk>=1.10.0
+google-genai
+asyncio
+pytest
+pytest-asyncio
+python-dotenv

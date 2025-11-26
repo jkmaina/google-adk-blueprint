@@ -1,0 +1,111 @@
+{
+  "conversation_flow": {
+    "total_turns": 0,
+    "user_messages": 0,
+    "agent_responses": 4,
+    "tool_interactions": 2,
+    "conversation_pattern": []
+  },
+  "tool_usage": {
+    "tools_used": [
+      "calculate_math"
+    ],
+    "tool_call_sequence": [
+      {
+        "tool": "calculate_math",
+        "timestamp": 1761620353.377964,
+        "args": {
+          "expression": "15 + 27"
+        }
+      },
+      {
+        "tool": "calculate_math",
+        "timestamp": 1761620356.065194,
+        "args": {
+          "expression": "8 * 9"
+        }
+      }
+    ],
+    "tool_success_rate": {
+      "calculate_math": {
+        "success": 2,
+        "total": 2
+      }
+    },
+    "tool_response_times": {
+      "calculate_math": [
+        1.091705083847046,
+        1.0666821002960205
+      ]
+    }
+  },
+  "state_changes": {
+    "total_state_changes": 2,
+    "state_keys_modified": [
+      "last_calculation",
+      "calculation_history"
+    ],
+    "state_evolution": [
+      {
+        "timestamp": 1761620354.469669,
+        "event_id": "316a2578-741a-4c20-ac6f-71061b28abfc",
+        "changes": {
+          "calculation_history": [
+            {
+              "expression": "15 + 27",
+              "result": 42
+            }
+          ],
+          "last_calculation": 42
+        },
+        "state_snapshot": {
+          "calculation_history": [
+            {
+              "expression": "15 + 27",
+              "result": 42
+            }
+          ],
+          "last_calculation": 42
+        }
+      },
+      {
+        "timestamp": 1761620357.131876,
+        "event_id": "8957187e-c53b-4b76-88fb-e07e79cc8082",
+        "changes": {
+          "calculation_history": [
+            {
+              "expression": "15 + 27",
+              "result": 42
+            },
+            {
+              "expression": "8 * 9",
+              "result": 72
+            }
+          ],
+          "last_calculation": 72
+        },
+        "state_snapshot": {
+          "calculation_history": [
+            {
+              "expression": "15 + 27",
+              "result": 42
+            },
+            {
+              "expression": "8 * 9",
+              "result": 72
+            }
+          ],
+          "last_calculation": 72
+        }
+      }
+    ],
+    "state_prefixes": {
+      "app": 0,
+      "user": 0,
+      "temp": 0,
+      "session": 4
+    }
+  },
+  "event_count": 8,
+  "duration": 6.985419988632202
+}

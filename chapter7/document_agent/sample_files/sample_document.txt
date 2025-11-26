@@ -1,0 +1,9 @@
+# Sample Document for Testing
+
+This is a sample document containing information about:
+- Product specifications
+- Pricing details: $299.99
+- Availability: In stock
+- Shipping: 2-3 business days
+
+Contact: support@example.
