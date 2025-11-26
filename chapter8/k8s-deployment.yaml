@@ -1,0 +1,229 @@
+# Kubernetes deployment for MCP-enabled ADK agents
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adk-mcp-agent
+  labels:
+    app: adk-mcp-agent
+    version: v1.0.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: adk-mcp-agent
+  template:
+    metadata:
+      labels:
+        app: adk-mcp-agent
+    spec:
+      containers:
+      # Main ADK agent container
+      - name: adk-agent
+        image: your-registry/adk-mcp-agent:latest
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: ENVIRONMENT
+          value: "production"
+        - name: GOOGLE_CLOUD_PROJECT
+          value: "your-project-id"
+        - name: MCP_SERVER_URL
+          value: "http://mcp-service:8081/mcp"
+        - name: MCP_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: mcp-secrets
+              key: auth-token
+        - name: ALLOWED_DOCUMENTS_PATH
+          value: "/app/documents"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: documents-volume
+          mountPath: /app/documents
+          readOnly: true
+        - name: logs-volume
+          mountPath: /app/logs
+      
+      # MCP server sidecar
+      - name: mcp-server
+        image: your-registry/custom-mcp-server:latest
+        ports:
+        - containerPort: 8081
+          name: mcp-port
+        env:
+        - name: MCP_PORT
+          value: "8081"
+        - name: LOG_LEVEL
+          value: "INFO"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8081
+          initialDelaySeconds: 15
+          periodSeconds: 10
+      
+      volumes:
+      - name: documents-volume
+        configMap:
+          name: agent-documents
+      - name: logs-volume
+        emptyDir: {}
+      
+      # Security context
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+
+---
+# Service for the ADK agent
+apiVersion: v1
+kind: Service
+metadata:
+  name: adk-mcp-agent-service
+  labels:
+    app: adk-mcp-agent
+spec:
+  selector:
+    app: adk-mcp-agent
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+  type: ClusterIP
+
+---
+# Service for the MCP server
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-service
+  labels:
+    app: adk-mcp-agent
+spec:
+  selector:
+    app: adk-mcp-agent
+  ports:
+  - name: mcp
+    port: 8081
+    targetPort: 8081
+  type: ClusterIP
+
+---
+# ConfigMap for agent documents
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-documents
+data:
+  welcome.txt: |
+    Welcome to the Enterprise Knowledge System
+    This system provides secure access to company resources.
+  
+  policies.md: |
+    # Security Policies
+    
+    ## Data Access
+    - All data access is logged and monitored
+    - Users must be authenticated and authorized
+    - Sensitive data requires additional approval
+    
+    ## Usage Guidelines
+    - Use the system responsibly
+    - Report any security concerns immediately
+    - Follow company data handling policies
+
+---
+# Secret for MCP authentication
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mcp-secrets
+type: Opaque
+data:
+  # Base64 encoded values
+  auth-token: eW91ci1hdXRoLXRva2VuLWhlcmU=  # your-auth-token-here
+
+---
+# Horizontal Pod Autoscaler
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: adk-mcp-agent-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: adk-mcp-agent
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+
+---
+# Network Policy for security
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: adk-mcp-agent-netpol
+spec:
+  podSelector:
+    matchLabels:
+      app: adk-mcp-agent
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-system
+    ports:
+    - protocol: TCP
+      port: 8080
+  egress:
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 443  # HTTPS
+    - protocol: TCP
+      port: 53   # DNS
+    - protocol: UDP
+      port: 53   # DNS

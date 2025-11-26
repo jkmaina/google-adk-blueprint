@@ -1,0 +1,30 @@
+# Chapter 9 A2A Protocol Code Examples Requirements
+
+# Core Google ADK
+google-adk>=1.0.0
+
+# Web framework and HTTP client
+fastapi>=0.104.0
+uvicorn>=0.24.0
+httpx>=0.25.0
+
+# Data validation and serialization
+pydantic>=2.0.0
+
+# Authentication and security
+python-jose>=3.3.0
+cryptography>=41.0.0
+passlib>=1.7.4
+
+# Monitoring and metrics
+prometheus-client>=0.17.0
+
+# Async utilities
+asyncio-mqtt>=0.13.0
+
+# Testing utilities
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+
+# Development utilities
+python-dotenv>=1.0.0

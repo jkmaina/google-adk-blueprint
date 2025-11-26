@@ -1,0 +1,13 @@
+# Requirements for MCP-enabled ADK agents
+google-adk>=0.1.0
+mcp>=1.0.0
+toolbox-core>=1.0.0
+python-dotenv>=1.0.0
+aiohttp>=3.8.0
+uvicorn>=0.20.0
+starlette>=0.25.0
+
+# Optional dependencies for advanced features
+redis>=4.5.0
+psycopg2-binary>=2.9.0
+pymongo>=4.3.0

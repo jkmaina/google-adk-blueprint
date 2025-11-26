@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  weather-agent:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - AGENT_NAME=weather_agent
+      - AGENT_PORT=8080
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - a2a-network
+
+  transport-agent:
+    build: .
+    ports:
+      - "8081:8080"
+    environment:
+      - AGENT_NAME=transport_agent
+      - AGENT_PORT=8080
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - a2a-network
+
+  travel-planner:
+    build: .
+    ports:
+      - "8082:8080"
+    environment:
+      - AGENT_NAME=travel_planner
+      - AGENT_PORT=8080
+      - WEATHER_AGENT_URL=http://weather-agent:8080
+      - TRANSPORT_AGENT_URL=http://transport-agent:8080
+    depends_on:
+      - weather-agent
+      - transport-agent
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - a2a-network
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - weather-agent
+      - transport-agent
+      - travel-planner
+    networks:
+      - a2a-network
+
+networks:
+  a2a-network:
+    driver: bridge
