@@ -1,7 +1,7 @@
 # Chapter 10 AP2 Code Examples Requirements
 
 # Core Google ADK
-google-adk>=1.0.0
+google-adk==2.1.0
 
 # AP2 Protocol Types (install from GitHub until PyPI package available)
 # Install with: pip install git+https://github.com/google-agentic-commerce/AP2.git@main

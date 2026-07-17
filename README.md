@@ -8,7 +8,9 @@
   **📚 [Get the Book on Amazon](https://www.amazon.com/Complete-Google-Agent-ADK-Blueprint-ebook/dp/B0FZ8R5CXN)**
 </div>
 
-This repository contains the source materials for "The Complete Google Agent SDK Blueprint" - a comprehensive guide to building advanced multimodal AI agents using Google's Agent Development Kit (ADK), Gemini models, and Google Cloud services.
+This repository contains the source materials for "The Complete Google Agent ADK Blueprint"—a comprehensive guide to building advanced multimodal AI agents using Google's Agent Development Kit (ADK), Gemini models, and Google Cloud services.
+
+> **Google ADK 2.1 edition:** The dependency pins and imports in this repository target `google-adk==2.1.0`. Existing 1.x agent, Runner, session, event, and workflow patterns remain valid; ADK 2.x additionally supports graph workflows for non-linear, conditional, and cyclical execution.
 
 ## Book Overview
 
@@ -33,6 +35,7 @@ google-adk-blueprint/
 ├── chapter8/           # Production Deployment - Docker, Kubernetes, MCP
 ├── chapter9/           # Agent-to-Agent Communication - A2A patterns
 ├── chapter10/          # E-commerce Integration - Shopping agents
+├── verified_examples/  # Tested, concise Google ADK 2.1 chapter examples
 ├── requirements.txt    # Core dependencies
 ├── .env.example       # Configuration template
 └── CHAPTER_TEST_RESULTS.md  # Comprehensive testing documentation
@@ -44,8 +47,9 @@ google-adk-blueprint/
 ```bash
 git clone https://github.com/jkmaina/google-adk-blueprint.git
 cd google-adk-blueprint
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+python3.12 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
@@ -91,6 +95,11 @@ Each chapter builds upon previous concepts:
 ### Testing Status
 ✅ **95%+ Examples Working** - See [CHAPTER_TEST_RESULTS.md](CHAPTER_TEST_RESULTS.md) for detailed testing results.
 
+For the currently verified ADK 2.1 paths, start with
+[`verified_examples/`](verified_examples/). Its isolated setup and test suite
+provide a reproducible baseline while the larger chapter projects demonstrate
+the extended book scenarios.
+
 ### Key Features Demonstrated
 
 - **Basic Agents**: Simple conversational agents with Gemini models
@@ -105,8 +114,8 @@ Each chapter builds upon previous concepts:
 
 ### Core Requirements
 - Python 3.10+
-- Google ADK 1.19.0+
-- Google GenAI 1.52.0+
+- Google ADK 2.1.0
+- Google GenAI 1.75.0
 
 ### Optional Dependencies
 - Docker (for containerization examples)
