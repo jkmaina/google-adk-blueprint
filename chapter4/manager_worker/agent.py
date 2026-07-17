@@ -1,5 +1,5 @@
 from google.adk.agents import LlmAgent
-from google.adk.tools import agent_tool, google_search
+from google.adk.tools import AgentTool, google_search
 
 # Define worker agents
 web_searcher = LlmAgent(
@@ -19,8 +19,8 @@ code_writer = LlmAgent(
 )
 
 # Wrap workers as tools
-search_tool = agent_tool.AgentTool(agent=web_searcher)
-code_tool = agent_tool.AgentTool(agent=code_writer)
+search_tool = AgentTool(agent=web_searcher)
+code_tool = AgentTool(agent=code_writer)
 
 # Define manager agent
 project_manager = LlmAgent(
