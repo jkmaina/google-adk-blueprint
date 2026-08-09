@@ -3,12 +3,15 @@
 
 import asyncio
 
+import pytest
+
 from agents.coding_agent import create_coding_agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
 
+@pytest.mark.asyncio
 async def test_code_execution():
     """Test code execution functionality."""
     # Setup
@@ -33,27 +36,35 @@ async def test_code_execution():
         ("Function Definition", "Write a function to check if a number is even")
     ]
     
-    for test_name, task in test_cases:
-        print(f"\n🧪 Testing: {test_name}")
-        print(f"Task: {task}")
-        
-        content = types.Content(
-            role='user',
-            parts=[types.Part(text=task)]
-        )
-        
-        events = runner.run_async(
-            user_id=session.user_id,
-            session_id=session.session_id,
-            new_message=content
-        )
-        
-        async for event in events:
-            if event.is_final_response():
-                response = event.content.parts[0].text
-                print(f"Response: {response[:200]}...")
-                print("✅ Code execution test passed!")
-                break
+    try:
+        for test_name, task in test_cases:
+            print(f"\n🧪 Testing: {test_name}")
+            print(f"Task: {task}")
+
+            content = types.Content(
+                role='user',
+                parts=[types.Part(text=task)]
+            )
+
+            responses = []
+            async for event in runner.run_async(
+                user_id=session.user_id,
+                session_id=session.id,
+                new_message=content
+            ):
+                if event.output is not None:
+                    responses.append(str(event.output))
+                elif event.content and event.content.parts:
+                    responses.extend(
+                        part.text for part in event.content.parts if part.text
+                    )
+
+            assert responses, f"{test_name} produced no code-execution output"
+            response = "\n".join(responses)
+            print(f"Response: {response[:200]}...")
+            print("✅ Code execution test passed!")
+    finally:
+        await runner.close()
 
 if __name__ == "__main__":
     asyncio.run(test_code_execution())

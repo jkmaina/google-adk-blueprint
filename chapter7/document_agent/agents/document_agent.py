@@ -90,7 +90,7 @@ def create_document_agent() -> LlmAgent:
     
     return LlmAgent(
         name="document_processor_agent",
-        model="gemini-2.0-flash",
+        model="gemini-3.5-flash",
         instruction="""You are a document analysis assistant with file processing capabilities.
 
 CAPABILITIES:

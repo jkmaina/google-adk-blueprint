@@ -86,7 +86,7 @@ async def main():
     # Create an ADK agent with the image generation tool
     agent = Agent(
         name="image_generator_agent",
-        model="gemini-2.0-flash-exp",
+        model="gemini-3.5-flash",
         description="Agent that can generate images from text descriptions",
         instruction="You are a helpful assistant that generates images based on user descriptions. Use the generate_image tool to create images.",
         tools=[image_tool]

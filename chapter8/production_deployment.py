@@ -179,7 +179,7 @@ class ProductionMCPAgent:
             """
         
         agent = LlmAgent(
-            model=os.getenv('MODEL_NAME', 'gemini-2.0-flash'),
+            model=os.getenv('MODEL_NAME', 'gemini-3.5-flash'),
             name=f'production_agent_{self.environment}',
             instruction=instruction.strip(),
             tools=tools

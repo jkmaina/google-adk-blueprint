@@ -16,7 +16,7 @@ def get_stock_price(ticker: str) -> dict:
 # Create agent with stateful tools
 root_agent = Agent(
     name="stock_agent",
-    model="gemini-2.0-flash",
+    model="gemini-3.5-flash",
     description="Helps users check stock prices and remember preferences",
     instruction="You are a helpful stock assistant. Use tools to check prices, "
     + "remember user preferences, and make comparisons. Be conversational and friendly.",

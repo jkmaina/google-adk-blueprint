@@ -9,7 +9,7 @@ def create_coding_agent() -> LlmAgent:
     """Create agent with code execution capability."""
     return LlmAgent(
         name="python_coding_agent",
-        model="gemini-2.0-flash",
+        model="gemini-3.5-flash",
         instruction="""You are a Python programming assistant with code execution capabilities.
 
 CAPABILITIES:

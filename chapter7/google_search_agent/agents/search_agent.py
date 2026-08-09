@@ -9,7 +9,7 @@ def create_search_agent() -> LlmAgent:
     """Create agent with Google Search capability."""
     return LlmAgent(
         name="web_search_agent",
-        model="gemini-2.0-flash",  # Required for google_search
+        model="gemini-3.5-flash",  # Supports the built-in google_search tool
         instruction="""You are a helpful research assistant with web search capabilities.
 
 CAPABILITIES:

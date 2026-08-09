@@ -5,11 +5,11 @@ Demonstrates secure agent-to-agent communication using JWT tokens
 """
 
 import jwt
-import time
+import hmac
+import os
 from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
 from functools import wraps
-from adk import Agent
 import asyncio
 
 class JWTAuthManager:
@@ -70,7 +70,8 @@ def require_auth(auth_manager: JWTAuthManager, required_permissions: list = None
                 raise PermissionError("Authentication token required")
             
             # Validate token
-            payload = auth_manager.validate_token(token)
+            manager = auth_manager or self.auth_manager
+            payload = manager.validate_token(token)
             if not payload:
                 raise PermissionError("Invalid or expired token")
             
@@ -89,14 +90,15 @@ def require_auth(auth_manager: JWTAuthManager, required_permissions: list = None
         return wrapper
     return decorator
 
-class SecureWeatherAgent(Agent):
-    """Weather agent with JWT authentication"""
+class SecureWeatherAgent:
+    """Weather service protected by JWT authentication.
+
+    Authentication belongs at the service boundary. A real ADK agent can use
+    this service through an authenticated tool or per-invocation A2A headers.
+    """
     
     def __init__(self, auth_manager: JWTAuthManager):
-        super().__init__(
-            name="secure_weather_agent",
-            description="Weather agent with JWT authentication"
-        )
+        self.name = "secure_weather_agent"
         self.auth_manager = auth_manager
         self._current_token = None
         self._current_agent_id = None
@@ -120,11 +122,12 @@ class SecureWeatherAgent(Agent):
         """Authenticate agent and return JWT token"""
         # Simulate API key validation
         valid_agents = {
-            "travel_planner": "key_123",
-            "notification_service": "key_456"
+            "travel_planner": os.environ.get("A2A_TRAVEL_PLANNER_API_KEY"),
+            "notification_service": os.environ.get("A2A_NOTIFICATION_API_KEY"),
         }
         
-        if agent_id not in valid_agents or valid_agents[agent_id] != api_key:
+        expected_key = valid_agents.get(agent_id)
+        if not expected_key or not hmac.compare_digest(expected_key, api_key):
             raise ValueError("Invalid agent credentials")
         
         # Determine permissions based on agent type
@@ -146,15 +149,14 @@ class SecureA2AClient:
         self.token = None
         self.agent_id = None
     
-    async def authenticate(self, agent_id: str, api_key: str, server_url: str) -> bool:
-        """Authenticate with remote A2A agent"""
+    async def authenticate(self, token: str, server_url: str) -> bool:
+        """Accept a server-issued token after validating it locally."""
         try:
-            # Simulate authentication request
-            self.token = self.auth_manager.create_token(
-                agent_id=agent_id,
-                permissions=["weather:read", "weather:forecast"]
-            )
-            self.agent_id = agent_id
+            payload = self.auth_manager.validate_token(token)
+            if not payload:
+                return False
+            self.token = token
+            self.agent_id = payload["agent_id"]
             return True
             
         except Exception as e:
@@ -181,7 +183,14 @@ async def main():
     print("=" * 45)
     
     # Initialize auth manager
-    auth_manager = JWTAuthManager("your-secret-key-here")
+    jwt_secret = os.environ.get("A2A_JWT_SECRET")
+    planner_api_key = os.environ.get("A2A_TRAVEL_PLANNER_API_KEY")
+    if not jwt_secret or not planner_api_key:
+        raise RuntimeError(
+            "Set A2A_JWT_SECRET and A2A_TRAVEL_PLANNER_API_KEY in your local "
+            "environment. Never commit or print either value."
+        )
+    auth_manager = JWTAuthManager(jwt_secret)
     
     # Create secure weather agent
     weather_agent = SecureWeatherAgent(auth_manager)
@@ -192,9 +201,9 @@ async def main():
     try:
         token = await weather_agent.authenticate_agent(
             agent_id="travel_planner",
-            api_key="key_123"
+            api_key=planner_api_key
         )
-        print(f"Authentication successful. Token: {token[:50]}...")
+        print("Authentication successful; token retained in memory.")
         
         # Set token for weather agent
         weather_agent.set_auth_token(token)
@@ -210,6 +219,7 @@ async def main():
         
     except Exception as e:
         print(f"Authentication error: {e}")
+        return
     
     # Demonstrate client-side authentication
     print("\n3. Client-Side Authentication...")
@@ -217,9 +227,8 @@ async def main():
     client = SecureA2AClient(auth_manager)
     
     auth_success = await client.authenticate(
-        agent_id="travel_planner",
-        api_key="key_123",
-        server_url="http://weather-agent:8080"
+        token=token,
+        server_url="http://weather-agent:8080",
     )
     
     if auth_success:
@@ -237,7 +246,7 @@ async def main():
     
     # Test token refresh
     new_token = auth_manager.refresh_token(token)
-    print(f"Refreshed Token: {new_token[:50]}...")
+    print("Token refresh succeeded:", new_token is not None)
 
 if __name__ == "__main__":
     asyncio.run(main())

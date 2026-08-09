@@ -1,5 +1,6 @@
 # Requirements for MCP-enabled ADK agents
-google-adk[mcp]==2.1.0
+google-adk[mcp]==2.6.3
+google-genai>=2.9,<3
 mcp>=1.0.0
 toolbox-core>=1.0.0
 python-dotenv>=1.0.0

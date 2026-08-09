@@ -9,7 +9,6 @@ import json
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, asdict
 from datetime import datetime, timedelta
-from adk import Agent, RemoteA2aAgent
 
 @dataclass
 class BookingRequest:
@@ -35,14 +34,11 @@ class BookingResult:
     status: str
     created_at: str
 
-class WeatherAgent(Agent):
+class WeatherAgent:
     """Specialized weather information agent"""
     
     def __init__(self):
-        super().__init__(
-            name="weather_agent",
-            description="Provides weather forecasts and travel advisories"
-        )
+        self.name = "weather_agent"
     
     async def get_travel_weather(self, destination: str, start_date: str, end_date: str) -> Dict[str, Any]:
         """Get weather forecast for travel period"""
@@ -61,14 +57,11 @@ class WeatherAgent(Agent):
             "confidence": 0.85
         }
 
-class FlightAgent(Agent):
+class FlightAgent:
     """Flight booking and search agent"""
     
     def __init__(self):
-        super().__init__(
-            name="flight_agent", 
-            description="Handles flight searches and bookings"
-        )
+        self.name = "flight_agent"
     
     async def search_flights(self, origin: str, destination: str, departure_date: str, 
                            return_date: str, passengers: int, budget: float) -> List[Dict[str, Any]]:
@@ -109,14 +102,11 @@ class FlightAgent(Agent):
             "booking_time": datetime.utcnow().isoformat()
         }
 
-class HotelAgent(Agent):
+class HotelAgent:
     """Hotel booking and search agent"""
     
     def __init__(self):
-        super().__init__(
-            name="hotel_agent",
-            description="Handles hotel searches and reservations"
-        )
+        self.name = "hotel_agent"
     
     async def search_hotels(self, destination: str, check_in: str, check_out: str, 
                           guests: int, budget_per_night: float) -> List[Dict[str, Any]]:
@@ -158,14 +148,11 @@ class HotelAgent(Agent):
             "status": "confirmed"
         }
 
-class ActivityAgent(Agent):
+class ActivityAgent:
     """Local activities and experiences agent"""
     
     def __init__(self):
-        super().__init__(
-            name="activity_agent",
-            description="Recommends and books local activities and experiences"
-        )
+        self.name = "activity_agent"
     
     async def recommend_activities(self, destination: str, interests: List[str], 
                                  budget: float, duration_days: int) -> List[Dict[str, Any]]:
@@ -200,14 +187,18 @@ class ActivityAgent(Agent):
         
         return recommended[:3]  # Limit to top 3 recommendations
 
-class TravelOrchestratorAgent(Agent):
-    """Main orchestrator for the travel booking system"""
+class TravelOrchestratorAgent:
+    """Deterministic travel-domain orchestration simulation.
+
+    Current ``RemoteA2aAgent`` instances run as ADK graph nodes through a
+    Runner; they do not expose a direct ``invoke`` method. The verified A2A
+    example demonstrates that integration. Here, adapters keep the focus on
+    domain orchestration without pretending these local services are ADK
+    agents.
+    """
     
     def __init__(self):
-        super().__init__(
-            name="travel_orchestrator",
-            description="Orchestrates complex travel bookings using multiple specialized agents"
-        )
+        self.name = "travel_orchestrator"
         
         # Initialize sub-agents (local agents)
         self.weather_agent = WeatherAgent()
@@ -215,10 +206,10 @@ class TravelOrchestratorAgent(Agent):
         self.hotel_agent = HotelAgent()
         self.activity_agent = ActivityAgent()
         
-        # Initialize remote A2A agents (simulated external services)
-        self.payment_agent = RemoteA2aAgent("http://payment-service:8080")
-        self.notification_agent = RemoteA2aAgent("http://notification-service:8081")
-        self.loyalty_agent = RemoteA2aAgent("http://loyalty-service:8082")
+        # External services are supplied by the demo adapter in ``main``.
+        self.payment_agent = None
+        self.notification_agent = None
+        self.loyalty_agent = None
     
     async def process_booking_request(self, request: BookingRequest) -> BookingResult:
         """Process complete travel booking request"""
@@ -401,6 +392,17 @@ async def simulate_external_services():
         "notification": MockNotificationService()
     }
 
+
+class ServiceAdapter:
+    """Give local demo services the same method-dispatch shape used above."""
+
+    def __init__(self, service):
+        self.service = service
+
+    async def invoke(self, method: str, **kwargs):
+        operation = getattr(self.service, method)
+        return await operation(**kwargs)
+
 async def main():
     """Demonstrate enterprise multi-agent system"""
     print("Enterprise Multi-Agent Travel Booking System")
@@ -413,9 +415,9 @@ async def main():
     external_services = await simulate_external_services()
     
     # Override remote agents with mock services for demo
-    orchestrator.payment_agent.invoke = external_services["payment"].process_payment
-    orchestrator.loyalty_agent.invoke = external_services["loyalty"].add_points
-    orchestrator.notification_agent.invoke = external_services["notification"].send_booking_confirmation
+    orchestrator.payment_agent = ServiceAdapter(external_services["payment"])
+    orchestrator.loyalty_agent = ServiceAdapter(external_services["loyalty"])
+    orchestrator.notification_agent = ServiceAdapter(external_services["notification"])
     
     # Create sample booking requests
     booking_requests = [

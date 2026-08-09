@@ -182,7 +182,7 @@ class EnterpriseKnowledgeAgent:
         ])
         
         return LlmAgent(
-            model=self.config.get('model', 'gemini-2.0-flash'),
+            model=self.config.get('model', 'gemini-3.5-flash'),
             name=self.config.get('agent_name', 'enterprise_knowledge_agent'),
             instruction='\n'.join(instruction_parts),
             tools=self.tools
@@ -233,7 +233,7 @@ PROD_CONFIG = {
     'google_maps_api_key': os.getenv('GOOGLE_MAPS_API_KEY'),
     'filesystem_timeout': 30,
     'agent_name': 'enterprise_knowledge_agent',
-    'model': 'gemini-2.0-flash'
+    'model': 'gemini-3.5-flash'
 }
 
 # Create agent based on environment

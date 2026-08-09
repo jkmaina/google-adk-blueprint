@@ -10,7 +10,9 @@
 
 This repository contains the source materials for "The Complete Google Agent ADK Blueprint"—a comprehensive guide to building advanced multimodal AI agents using Google's Agent Development Kit (ADK), Gemini models, and Google Cloud services.
 
-> **Google ADK 2.1 edition:** The dependency pins and imports in this repository target `google-adk==2.1.0`. Existing 1.x agent, Runner, session, event, and workflow patterns remain valid; ADK 2.x additionally supports graph workflows for non-linear, conditional, and cyclical execution.
+> **Google ADK 2.6.3 baseline:** The root and chapter dependency files pin
+> `google-adk==2.6.3`. Direct Google GenAI dependencies are constrained to
+> `google-genai>=2.9,<3`, the compatibility range published for ADK 2.6.3.
 
 ## Book Overview
 
@@ -28,14 +30,14 @@ google-adk-blueprint/
 ├── chapter1/           # Hello World Agent - Basic ADK setup
 ├── chapter2/           # Stock Agents - Tools and state management
 ├── chapter3/           # Test Agent - Testing frameworks
-├── chapter4/           # Agent Patterns - Sequential, Parallel, Loop agents
+├── chapter4/           # Workflow graphs - chains, fan-out/fan-in, bounded loops
 ├── chapter5/           # Multimodal Examples - Image, text, structured data
 ├── chapter6/           # Runner Examples - Session management and execution
 ├── chapter7/           # Advanced Agents - Search, code execution, documents
 ├── chapter8/           # Production Deployment - Docker, Kubernetes, MCP
 ├── chapter9/           # Agent-to-Agent Communication - A2A patterns
 ├── chapter10/          # E-commerce Integration - Shopping agents
-├── verified_examples/  # Tested, concise Google ADK 2.1 chapter examples
+├── verified_examples/  # Concise Google ADK 2.6.3 compatibility examples
 ├── requirements.txt    # Core dependencies
 ├── .env.example       # Configuration template
 └── CHAPTER_TEST_RESULTS.md  # Comprehensive testing documentation
@@ -56,7 +58,7 @@ pip install -r requirements.txt
 ### 2. Configure Environment
 ```bash
 cp .env.example .env
-# Edit .env and add your Google API key
+# Keep .env local and add your Google API key there; never commit it.
 ```
 
 ### 3. Run Your First Agent
@@ -92,19 +94,23 @@ Each chapter builds upon previous concepts:
 4. **Chapter 6-7**: Advanced features and integrations
 5. **Chapter 8-10**: Production deployment and specialized use cases
 
-### Testing Status
-✅ **95%+ Examples Working** - See [CHAPTER_TEST_RESULTS.md](CHAPTER_TEST_RESULTS.md) for detailed testing results.
+### Compatibility Testing
 
-For the currently verified ADK 2.1 paths, start with
-[`verified_examples/`](verified_examples/). Its isolated setup and test suite
-provide a reproducible baseline while the larger chapter projects demonstrate
-the extended book scenarios.
+Start with [`verified_examples/`](verified_examples/) for the focused Google
+ADK 2.6.3 compatibility suite. CI compiles and imports these modules and checks
+the installed ADK and GenAI versions without credentials. The end-to-end tests
+make real Gemini requests, so CI runs them only on trusted pushes or manual
+runs when its `GOOGLE_API_KEY` repository secret is configured.
+
+[`CHAPTER_TEST_RESULTS.md`](CHAPTER_TEST_RESULTS.md) records the earlier,
+book-wide chapter smoke-test results. It is historical context, not a claim
+that every extended chapter scenario has been revalidated against ADK 2.6.3.
 
 ### Key Features Demonstrated
 
 - **Basic Agents**: Simple conversational agents with Gemini models
 - **Tool Integration**: Stock price fetching, web search, code execution
-- **Agent Patterns**: Sequential pipelines, parallel processing, loop controls
+- **Workflow Graphs**: Sequential pipelines, parallel fan-out/fan-in, bounded cycles
 - **Multimodal Processing**: Image analysis, document parsing, structured data extraction
 - **Production Deployment**: Docker containers, Kubernetes orchestration
 - **Enterprise Features**: Agent-to-agent communication, monitoring, security
@@ -114,8 +120,8 @@ the extended book scenarios.
 
 ### Core Requirements
 - Python 3.10+
-- Google ADK 2.1.0
-- Google GenAI 1.75.0
+- Google ADK 2.6.3
+- Google GenAI 2.9 or newer, below 3.0
 
 ### Optional Dependencies
 - Docker (for containerization examples)
@@ -128,6 +134,7 @@ the extended book scenarios.
 ```bash
 GOOGLE_API_KEY=your_google_api_key_here
 GOOGLE_GENAI_USE_VERTEXAI=0  # Set to 1 for Vertex AI
+GOOGLE_ADK_MODEL=gemini-3.5-flash
 ```
 
 ### Optional Configuration
@@ -135,6 +142,18 @@ GOOGLE_GENAI_USE_VERTEXAI=0  # Set to 1 for Vertex AI
 GOOGLE_CLOUD_PROJECT=your-project-id
 GOOGLE_CLOUD_LOCATION=us-central1
 ```
+
+### Protect Credentials
+
+- Copy `.env.example` to `.env`; never put a real key in `.env.example`, source
+  files, test fixtures, screenshots, logs, issues, or pull requests.
+- Prefer a managed secret store for deployments and repository secrets for CI.
+  Grant only the permissions each example needs.
+- If a credential is exposed, revoke and rotate it immediately, then remove it
+  from both the current tree and Git history before publishing.
+- Pull-request CI does not receive model credentials. Only the optional live
+  step on trusted pushes or manual runs is given `GOOGLE_API_KEY`, and the
+  workflow never prints it.
 
 ## Examples by Category
 

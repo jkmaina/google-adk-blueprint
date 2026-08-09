@@ -12,7 +12,7 @@ from google.adk.runners import InMemoryRunner
 from google.genai import types
 
 
-MODEL = os.environ.get("GOOGLE_ADK_MODEL", "gemini-flash-latest")
+MODEL = os.environ.get("GOOGLE_ADK_MODEL", "gemini-3.5-flash")
 
 
 def trace(stage: str, message: str, **data: Any) -> None:

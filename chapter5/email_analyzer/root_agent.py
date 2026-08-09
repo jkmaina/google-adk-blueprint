@@ -1,3 +1,3 @@
-from .main import email_analyzer
+from .main import advanced_email_analyzer
 
-root_agent = email_analyzer
+root_agent = advanced_email_analyzer

@@ -1,4 +1,4 @@
-"""Chapter 6 — observe a real model request through ADK 2.1 callbacks."""
+"""Chapter 6 — observe a real model request through ADK 2.6.3 callbacks."""
 
 import asyncio
 

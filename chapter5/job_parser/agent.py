@@ -10,7 +10,7 @@ from models import JobPosting
 # Create the intelligent parser agent
 job_parser_agent = Agent(
     name="job_parser_agent",
-    model="gemini-2.5-flash",  # Good balance for text processing
+    model="gemini-3.5-flash",
     instruction="""You are an expert HR data extraction system specializing in job posting analysis.
 
 Your expertise includes:

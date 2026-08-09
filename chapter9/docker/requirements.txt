@@ -1,8 +1,9 @@
-google-adk>=1.0.0
+google-adk[a2a]==2.6.3
+google-genai>=2.9,<3
 fastapi>=0.104.0
 uvicorn>=0.24.0
 pydantic>=2.0.0
 httpx>=0.25.0
-python-jose>=3.3.0
+PyJWT>=2.10,<3
 cryptography>=41.0.0
 prometheus-client>=0.17.0

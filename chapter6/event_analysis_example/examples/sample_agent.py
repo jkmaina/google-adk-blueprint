@@ -59,7 +59,7 @@ def create_sample_agent() -> LlmAgent:
     """Create sample agent for event analysis."""
     return LlmAgent(
         name="event_demo_agent",
-        model="gemini-2.0-flash",
+        model="gemini-3.5-flash",
         instruction="""You are a helpful assistant with mathematical and user information capabilities.
 
 CAPABILITIES:

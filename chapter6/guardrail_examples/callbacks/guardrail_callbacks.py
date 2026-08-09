@@ -4,11 +4,17 @@
 import re
 import logging
 from typing import Optional, Dict, Any
+from google.adk.agents.callback_context import CallbackContext
+from google.adk.models.llm_request import LlmRequest
+from google.adk.models.llm_response import LlmResponse
 from google.genai import types
 
 logger = logging.getLogger(__name__)
 
-def content_filter_callback(llm_request, callback_context) -> Optional[types.LlmResponse]:
+def content_filter_callback(
+    callback_context: CallbackContext,
+    llm_request: LlmRequest,
+) -> Optional[LlmResponse]:
     """
     Content moderation guardrail using before_model_callback.
     Blocks inappropriate content before it reaches the LLM.
@@ -43,7 +49,6 @@ def content_filter_callback(llm_request, callback_context) -> Optional[types.Llm
                             }
                             
                             # Return safe response instead of calling LLM
-                            from google.adk.models.llm_response import LlmResponse
                             return LlmResponse(
                                 content=types.Content(
                                     role="model",

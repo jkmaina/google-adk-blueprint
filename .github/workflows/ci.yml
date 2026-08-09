@@ -1,0 +1,68 @@
+name: Google ADK compatibility
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verified-examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: verified_examples/requirements.txt
+
+      - name: Install compatibility dependencies
+        run: python -m pip install -r verified_examples/requirements.txt
+
+      - name: Compile, import, and verify versions without an API key
+        run: |
+          python -m pip check
+          python -m compileall -q verified_examples
+          python - <<'PY'
+          import importlib
+          import sys
+          from importlib.metadata import version
+          from pathlib import Path
+
+          from packaging.version import Version
+
+          adk_version = Version(version("google-adk"))
+          genai_version = Version(version("google-genai"))
+          assert adk_version == Version("2.6.3"), adk_version
+          assert Version("2.9") <= genai_version < Version("3"), genai_version
+
+          example_dir = Path("verified_examples").resolve()
+          sys.path.insert(0, str(example_dir))
+          for path in sorted(example_dir.glob("*.py")):
+              importlib.import_module(path.stem)
+          print(f"Imported verified examples with ADK {adk_version} and GenAI {genai_version}")
+          PY
+          python -m pytest --collect-only -q verified_examples/tests
+
+      - name: Run optional live Gemini tests
+        if: github.event_name != 'pull_request'
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          if [[ -z "${GOOGLE_API_KEY:-}" ]]; then
+            echo "GOOGLE_API_KEY is not configured; skipping live Gemini tests."
+            exit 0
+          fi
+          python -m pytest -q verified_examples/tests

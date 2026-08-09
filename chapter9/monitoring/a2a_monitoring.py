@@ -10,7 +10,6 @@ from typing import Dict, Any, Optional
 from dataclasses import dataclass, field
 from datetime import datetime
 from prometheus_client import Counter, Histogram, Gauge, start_http_server
-from adk import Agent
 import logging
 
 # Prometheus metrics
@@ -101,10 +100,10 @@ class A2AMonitor:
         
         # Determine health status
         status = "healthy"
-        if self.metrics.error_count > 10:
-            status = "degraded"
-        elif self.metrics.error_count > 50:
+        if self.metrics.error_count > 50:
             status = "unhealthy"
+        elif self.metrics.error_count > 10:
+            status = "degraded"
         
         return {
             "agent": self.agent_name,
@@ -143,37 +142,51 @@ def monitor_a2a_calls(monitor: A2AMonitor):
         return wrapper
     return decorator
 
-class MonitoredWeatherAgent(Agent):
-    """Weather agent with comprehensive monitoring"""
+class MonitoredWeatherAgent:
+    """Deterministic weather service with A2A-oriented monitoring hooks.
+
+    This class is deliberately a service object rather than an ADK ``Agent``.
+    The runnable A2A server example in ``basic_a2a_agent.py`` shows how tools
+    are attached to a real ADK agent and exposed over A2A.
+    """
     
     def __init__(self):
-        super().__init__(
-            name="monitored_weather_agent",
-            description="Weather agent with monitoring capabilities"
-        )
+        self.agent_name = "monitored_weather_agent"
         self.monitor = A2AMonitor("weather_agent")
     
-    @monitor_a2a_calls
     async def get_weather(self, location: str) -> str:
         """Get weather with monitoring"""
-        # Simulate processing time
-        await asyncio.sleep(0.1)
-        
-        # Simulate occasional errors
-        if location.lower() == "error":
-            raise ValueError("Invalid location")
-        
-        return f"Weather for {location}: Sunny, 72°F"
+        started = time.time()
+        try:
+            await asyncio.sleep(0.1)
+            if location.lower() == "error":
+                raise ValueError("Invalid location")
+            result = f"Weather for {location}: Sunny, 72°F"
+            self.monitor.record_request("get_weather", time.time() - started)
+            return result
+        except Exception as error:
+            self.monitor.record_request(
+                "get_weather", time.time() - started, "error"
+            )
+            self.monitor.record_error(type(error).__name__, str(error))
+            raise
     
-    @monitor_a2a_calls
     async def get_forecast(self, location: str, days: int = 3) -> str:
         """Get forecast with monitoring"""
-        await asyncio.sleep(0.2)
-        
-        if days > 14:
-            raise ValueError("Forecast limited to 14 days")
-        
-        return f"{days}-day forecast for {location}"
+        started = time.time()
+        try:
+            await asyncio.sleep(0.2)
+            if days > 14:
+                raise ValueError("Forecast limited to 14 days")
+            result = f"{days}-day forecast for {location}"
+            self.monitor.record_request("get_forecast", time.time() - started)
+            return result
+        except Exception as error:
+            self.monitor.record_request(
+                "get_forecast", time.time() - started, "error"
+            )
+            self.monitor.record_error(type(error).__name__, str(error))
+            raise
     
     async def health_check(self) -> Dict[str, Any]:
         """Health check endpoint"""

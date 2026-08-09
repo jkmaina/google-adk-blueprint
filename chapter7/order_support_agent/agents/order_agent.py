@@ -9,7 +9,7 @@ def create_order_agent() -> LlmAgent:
     """Create and configure the order support agent."""
     return LlmAgent(
         name="order_support_agent",
-        model="gemini-2.0-flash",
+        model="gemini-3.5-flash",
         instruction="""You are a helpful customer service agent specializing in order inquiries.
 
 CAPABILITIES:

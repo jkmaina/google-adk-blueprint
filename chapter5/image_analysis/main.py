@@ -14,7 +14,7 @@ async def main():
     # Create an ADK agent
     agent = Agent(
         name="image_analysis_agent",
-        model="gemini-2.0-flash-exp",
+        model="gemini-3.5-flash",
         description="Agent that can analyze images",
         instruction="You are a helpful assistant that can analyze images and answer questions about them."
     )

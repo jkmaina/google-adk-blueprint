@@ -4,7 +4,7 @@ from google.adk.tools import AgentTool, google_search
 # Define worker agents
 web_searcher = LlmAgent(
     name="web_search_agent",
-    model="gemini-2.0-flash",
+    model="gemini-3.5-flash",
     description="Performs web searches for information.",
     instruction="Search the web and return relevant results.",
     # google_search is a pre-built tool which allows the agent to perform Google searches
@@ -13,7 +13,7 @@ web_searcher = LlmAgent(
 
 code_writer = LlmAgent(
     name="code_writer_agent",
-    model="gemini-2.5-pro",  # Use powerful model for code writing
+    model="gemini-3.5-flash",
     description="Writes Python code based on specifications.",
     instruction="You are an expert Python programmer. Write clean, documented code.",
 )
@@ -25,7 +25,7 @@ code_tool = AgentTool(agent=code_writer)
 # Define manager agent
 project_manager = LlmAgent(
     name="project_manager",
-    model="gemini-2.5-pro",  # Use powerful model for manager
+    model="gemini-3.5-flash",
     instruction="""You are a project manager. 
     Break down user requests into tasks and delegate:
     - Use web_search_agent to research information

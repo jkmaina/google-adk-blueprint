@@ -103,6 +103,8 @@ def create_weather_agent_card() -> AgentCard:
         .set_basic_info(
             name="weather_agent",
             description="Provides comprehensive weather information and forecasts",
+            # This is the example agent's application version, not its
+            # ``google-adk`` dependency version.
             version="2.1.0"
         )
         .add_skill(

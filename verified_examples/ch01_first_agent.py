@@ -14,7 +14,7 @@ async def main() -> None:
         description="Answers questions about the current chapter.",
         instruction=(
             "You teach Google's Agent Development Kit for building AI agents. "
-            "Reply in one sentence and mention Google ADK 2.1."
+            "Reply in one sentence and mention Google ADK 2.6.3."
         ),
     )
     trace("configure", "LLM agent validated", name=root_agent.name, model=MODEL)

@@ -2,6 +2,12 @@
 
 This directory contains practical code examples demonstrating the Agent Payment Protocol (AP2) concepts covered in Chapter 10.
 
+The files in this chapter are deterministic protocol simulations, not a claim
+that AP2 domain classes are Google ADK `Agent` subclasses. To build a live
+assistant, expose the validated commerce operations as ADK function tools and
+keep payment authorization, credentials, and final execution behind a trusted
+server boundary.
+
 ## Examples Structure
 
 ### Core AP2 Implementation

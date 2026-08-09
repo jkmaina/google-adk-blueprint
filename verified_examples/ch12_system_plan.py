@@ -1,4 +1,4 @@
-"""Chapter 12 — execute a model-backed ADK 2.1 delivery graph."""
+"""Chapter 12 — execute a model-backed ADK 2.6.3 delivery graph."""
 
 import asyncio
 

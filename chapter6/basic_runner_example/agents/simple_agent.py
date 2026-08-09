@@ -21,7 +21,7 @@ def create_simple_agent() -> LlmAgent:
     """Create a simple agent with basic capabilities."""
     return LlmAgent(
         name="simple_assistant",
-        model="gemini-2.0-flash",
+        model="gemini-3.5-flash",
         instruction="""You are a helpful assistant with access to current time information.
 
 CAPABILITIES:

@@ -18,7 +18,7 @@ class SentimentAnalysis(BaseModel):
 # 2. Create Agent with Schema
 root_agent = LlmAgent(
     name="sentiment_analyzer",
-    model="gemini-2.0-flash",
+    model="gemini-3.5-flash",
     instruction="Analyze the user's text and provide sentiment analysis in JSON format.",
     output_schema=SentimentAnalysis,  # Enforce JSON output
     output_key="analysis_result"      # Store in state['analysis_result']

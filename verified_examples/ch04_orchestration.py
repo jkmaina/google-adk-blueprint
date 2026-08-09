@@ -33,7 +33,7 @@ async def main() -> None:
         ],
         max_concurrency=2,
     )
-    trace("graph", "Parallel ADK 2.1 graph built", branches=2)
+    trace("graph", "Parallel ADK 2.6.3 graph built", branches=2)
     result = await execute(workflow, "Assess ADK workflows.", app_name="chapter_04")
     assert result["response"]
 

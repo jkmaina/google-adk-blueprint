@@ -78,7 +78,7 @@ class AdvancedEmailAnalysis(EmailAnalysis):
 # Enhanced agent with business intelligence
 advanced_email_analyzer = LlmAgent(
     name="advanced_email_analyzer",
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash",
     instruction="""You are Emma, a senior customer success manager with deep business intelligence.
 
 In addition to your email analysis skills, you now assess:

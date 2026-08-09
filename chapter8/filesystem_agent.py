@@ -9,7 +9,7 @@ from mcp import StdioServerParameters
 ALLOWED_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 root_agent = LlmAgent(
-    model='gemini-2.0-flash',
+    model='gemini-3.5-flash',
     name='filesystem_assistant',
     instruction=f'''
     Help users manage files in the allowed directory: {ALLOWED_PATH}

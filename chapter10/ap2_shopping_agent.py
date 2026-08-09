@@ -4,7 +4,6 @@ AP2 Shopping Agent - Chapter 23
 Demonstrates shopping agent with Agent Payment Protocol capabilities
 """
 
-from adk import Agent
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, asdict
 from datetime import datetime, timedelta
@@ -42,14 +41,15 @@ class IntentMandate:
     public_key: str
     created_at: str
 
-class AP2ShoppingAgent(Agent):
-    """Shopping agent with AP2 payment capabilities"""
+class AP2ShoppingAgent:
+    """Deterministic AP2 shopping-domain example.
+
+    This is a protocol simulation, not an ADK LLM agent. Wrap these operations
+    as ADK function tools when integrating them with a model-driven agent.
+    """
     
     def __init__(self, user_id: str):
-        super().__init__(
-            name="ap2_shopping_agent",
-            description="AI shopping assistant with secure AP2 payment capabilities"
-        )
+        self.name = "ap2_shopping_agent"
         self.user_id = user_id
         self.intent_mandate: Optional[IntentMandate] = None
         self.active_cart: Dict[str, Any] = {"items": [], "total": 0.0, "id": None}

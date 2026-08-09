@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 
 def before_agent_logging(callback_context: CallbackContext):
     """Log agent execution start."""
+    callback_context.state["execution_start"] = time.time()
     logger.info(f"[{callback_context.invocation_id}] Agent starting: {callback_context.agent_name}")
     return None
 
@@ -41,20 +42,20 @@ def after_model_logging(callback_context: CallbackContext, llm_response):
                 logger.info(f"Function call: {part.function_call.name}")
     return None
 
-def before_tool_logging(tool_context: ToolContext, tool, args: dict):
+def before_tool_logging(tool, args: dict, tool_context: ToolContext):
     """Log tool execution attempts."""
     tool_name = tool.name if hasattr(tool, 'name') else str(tool)
     logger.info(f"[{tool_context.invocation_id}] Tool execution: {tool_name}")
-    logger.info(f"Tool arguments: {args}")
+    logger.info("Tool argument names: %s", sorted(args))
     tool_usage = tool_context.state.get("tool_usage", {})
     tool_usage[tool_name] = tool_usage.get(tool_name, 0) + 1
     tool_context.state["tool_usage"] = tool_usage
     return None
 
-def after_tool_logging(tool_context: ToolContext, tool, tool_response):
+def after_tool_logging(tool, args: dict, tool_context: ToolContext, tool_response):
     """Log tool execution results."""
     tool_name = tool.name if hasattr(tool, 'name') else str(tool)
     logger.info(f"[{tool_context.invocation_id}] Tool result: {tool_name}")
     if isinstance(tool_response, dict):
-        logger.info(f"Response: {tool_response}")
+        logger.info("Tool response fields: %s", sorted(tool_response))
     return None

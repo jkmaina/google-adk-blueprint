@@ -7,18 +7,14 @@ Demonstrates A2A + AP2 integration for complex commerce scenarios
 import asyncio
 from typing import Dict, Any, List
 from datetime import datetime
-from adk import Agent, RemoteA2aAgent
 from ap2_shopping_agent import AP2ShoppingAgent
 from credential_manager import CredentialManager
 
-class AP2MerchantAgent(Agent):
-    """Merchant agent with AP2 payment capabilities"""
+class AP2MerchantAgent:
+    """Deterministic merchant service used by the AP2 protocol simulation."""
     
     def __init__(self, merchant_id: str, merchant_name: str):
-        super().__init__(
-            name=f"ap2_merchant_{merchant_id}",
-            description=f"AP2-enabled merchant agent for {merchant_name}"
-        )
+        self.name = f"ap2_merchant_{merchant_id}"
         self.merchant_id = merchant_id
         self.merchant_name = merchant_name
         self.credential_manager = CredentialManager()
@@ -215,14 +211,11 @@ class AP2MerchantAgent(Agent):
         
         return {"status": "reserved"}
 
-class CommerceOrchestrator(Agent):
-    """Orchestrates multi-agent commerce transactions"""
+class CommerceOrchestrator:
+    """Coordinates the local AP2 commerce simulation."""
     
     def __init__(self):
-        super().__init__(
-            name="commerce_orchestrator",
-            description="Orchestrates complex multi-agent commerce scenarios"
-        )
+        self.name = "commerce_orchestrator"
         self.shopping_agent = AP2ShoppingAgent("user123")
         self.credential_manager = CredentialManager()
         

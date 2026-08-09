@@ -10,7 +10,6 @@ import random
 from enum import Enum
 from typing import Any, Callable, Optional, Dict
 from dataclasses import dataclass
-from adk import Agent, RemoteA2aAgent
 
 class CircuitState(Enum):
     """Circuit breaker states"""
@@ -101,11 +100,18 @@ class CircuitBreaker:
         }
 
 class ResilientRemoteAgent:
-    """Remote A2A agent with resilience patterns"""
+    """Resilience wrapper around an A2A transport call.
+
+    ``RemoteA2aAgent`` is an ADK graph node in current releases, not a direct
+    RPC client with an ``invoke`` method. Production code should inject a
+    Runner-backed or A2A-SDK transport callable here.
+    """
     
     def __init__(self, agent_url: str, fallback_agent_url: Optional[str] = None):
-        self.primary_agent = RemoteA2aAgent(agent_url)
-        self.fallback_agent = RemoteA2aAgent(fallback_agent_url) if fallback_agent_url else None
+        self.primary_agent_url = agent_url
+        self.fallback_agent_url = fallback_agent_url
+        self.primary_call: Optional[Callable[..., Any]] = None
+        self.fallback_call: Optional[Callable[..., Any]] = None
         
         # Circuit breaker for primary agent
         self.circuit_breaker = CircuitBreaker(CircuitBreakerConfig(
@@ -134,10 +140,10 @@ class ResilientRemoteAgent:
             print(f"Primary agent failed: {primary_error}")
             
             # Try fallback agent if available
-            if self.fallback_agent:
+            if self.fallback_call:
                 try:
                     return await self._call_with_retry(
-                        self.fallback_agent.invoke,
+                        self.fallback_call,
                         method,
                         **kwargs
                     )
@@ -149,7 +155,9 @@ class ResilientRemoteAgent:
     
     async def _call_primary_agent(self, method: str, **kwargs) -> Any:
         """Call primary agent"""
-        return await self.primary_agent.invoke(method, **kwargs)
+        if self.primary_call is None:
+            raise RuntimeError("No primary A2A transport has been configured")
+        return await self.primary_call(method, **kwargs)
     
     async def _call_with_retry(self, func: Callable, *args, **kwargs) -> Any:
         """Call function with exponential backoff retry"""
@@ -198,8 +206,8 @@ class ResilientRemoteAgent:
     def get_health_status(self) -> Dict[str, Any]:
         """Get health status including circuit breaker state"""
         return {
-            "primary_agent_url": self.primary_agent.url,
-            "fallback_agent_url": self.fallback_agent.url if self.fallback_agent else None,
+            "primary_agent_url": self.primary_agent_url,
+            "fallback_agent_url": self.fallback_agent_url,
             "circuit_breaker": self.circuit_breaker.get_state(),
             "retry_config": {
                 "max_retries": self.max_retries,
@@ -228,14 +236,11 @@ class UnreliableWeatherService:
         await asyncio.sleep(0.05)
         return f"Weather for {location}: Sunny, 75°F (call #{self.call_count})"
 
-class ResilientTravelAgent(Agent):
-    """Travel agent demonstrating resilience patterns"""
+class ResilientTravelAgent:
+    """Travel-domain service demonstrating resilience patterns."""
     
     def __init__(self):
-        super().__init__(
-            name="resilient_travel_agent",
-            description="Travel agent with resilient A2A communication"
-        )
+        self.name = "resilient_travel_agent"
         
         # Setup resilient remote agents
         self.weather_agent = ResilientRemoteAgent(

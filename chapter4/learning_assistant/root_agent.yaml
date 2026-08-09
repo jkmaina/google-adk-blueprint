@@ -10,6 +10,5 @@ instruction: |
   3. If unclear, ask one clarifying question
   
   Always provide clear explanations and encourage learning.
-model: gemini-2.5-flash
-
+model: gemini-3.5-flash
 

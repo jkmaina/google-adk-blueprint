@@ -1,4 +1,4 @@
-"""Chapter 2 — combine an LLM node and Python node in an ADK 2.1 graph."""
+"""Chapter 2 — combine an LLM node and Python node in an ADK 2.6.3 graph."""
 
 import asyncio
 
@@ -22,7 +22,7 @@ async def main() -> None:
         name="architecture_graph",
         edges=[("START", architect, add_runtime_context)],
     )
-    trace("graph", "ADK 2.1 Workflow built", edges=2)
+    trace("graph", "ADK 2.6.3 Workflow built", edges=2)
     result = await execute(workflow, "Describe the runtime architecture.", app_name="chapter_02")
     assert "Verified" in result["response"]
 

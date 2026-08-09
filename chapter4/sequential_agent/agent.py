@@ -1,55 +1,56 @@
-from google.adk.agents import LlmAgent, SequentialAgent
+"""A sequential data-processing graph built with the ADK Workflow API."""
 
-model="gemini-2.0-flash"
+import os
 
-# Define pipeline steps
-validator = LlmAgent(
+from google.adk import Agent, Workflow
+
+
+MODEL = os.environ.get("GOOGLE_ADK_MODEL", "gemini-3.5-flash")
+
+# Each agent is a node. A chain in ``edges`` passes each node's output to the
+# next node and guarantees that the nodes run in order.
+validator = Agent(
     name="input_validator",
-    model=model,    
-    instruction="""You are a data validator. Introduce yourself as the Validator Agent
-    Check if the user's input contains a valid email address.
-    If valid, output 'VALID' and extract the email.
-    If invalid, output 'INVALID' and explain why.
-    Store your result in this format: "Status: VALID/INVALID, Email: <email or N/A>"
-    """,    
-    output_key="validation_status"
+    model=MODEL,
+    instruction="""You are a data validator. Introduce yourself as the Validator Agent.
+Check whether the user's input contains a valid email address.
+If valid, output 'VALID' and extract the email.
+If invalid, output 'INVALID' and explain why.
+Use this format: "Status: VALID/INVALID, Email: <email or N/A>".
+""",
+    output_key="validation_status",
 )
- 
-processor = LlmAgent(
+
+processor = Agent(
     name="data_processor",
-    model=model,
-    instruction="""You are a data processor. Introduce yourself as the Processor Agent
-    Read the validation status from: {validation_status}
-    
-    If status is VALID, extract the domain from the email and categorize it:
-    - gmail.com, yahoo.com, outlook.com = "Personal"
-    - Other domains = "Business"
-    
-    If status is INVALID, output "Cannot process invalid data"
-    
-    Output format: "Category: <Personal/Business/Cannot process>"
-    """,    
-    output_key="processed_result"
+    model=MODEL,
+    instruction="""You are a data processor. Introduce yourself as the Processor Agent.
+Read the validation result from {validation_status}.
+
+If the status is VALID, extract the domain from the email and categorize it:
+- gmail.com, yahoo.com, outlook.com = "Personal"
+- Other domains = "Business"
+
+If the status is INVALID, output "Cannot process invalid data".
+Use this format: "Category: <Personal/Business/Cannot process>".
+""",
+    output_key="processed_result",
 )
- 
-reporter = LlmAgent(
+
+reporter = Agent(
     name="result_reporter",
-    model=model,
-       instruction="""You are a report generator. 
-       Introduce yourself as the Report Generator Agent
-        
-        Create a summary report using:
-        - Validation: {validation_status}
-        - Processing: {processed_result}
-    
-    Format as a clear, professional summary.
-    """    
+    model=MODEL,
+    instruction="""You are a report generator. Introduce yourself as the Report Generator Agent.
+
+Create a clear, professional summary using:
+- Validation: {validation_status}
+- Processing: {processed_result}
+""",
 )
- 
-# Create sequential pipeline
-data_pipeline = SequentialAgent(
-    name="data_processing_pipeline",    
-    sub_agents=[validator, processor, reporter]
+
+# START is the graph entry point. A single chain enforces strict sequencing.
+root_agent = Workflow(
+    name="data_processing_pipeline",
+    description="Validate an email, categorize it, and report the result.",
+    edges=[("START", validator, processor, reporter)],
 )
-# Export as root_agent for ADK
-root_agent = data_pipeline

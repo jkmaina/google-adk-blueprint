@@ -14,6 +14,7 @@ fi
 uv pip install \
   --python "$example_dir/.venv/bin/python" \
   -r "$example_dir/requirements.txt"
+uv pip check --python "$example_dir/.venv/bin/python"
 
 "$example_dir/.venv/bin/python" -c \
-  'from google.adk import Agent; import importlib.metadata; print("Google ADK", importlib.metadata.version("google-adk"), "ready", Agent.__name__)'
+  'from google.adk import Agent; import importlib.metadata; version = importlib.metadata.version("google-adk"); assert version == "2.6.3", version; print("Google ADK", version, "ready", Agent.__name__)'

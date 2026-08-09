@@ -32,7 +32,7 @@ def create_monitored_agent() -> LlmAgent:
     """Create agent with comprehensive logging."""
     return LlmAgent(
         name="monitored_weather_agent",
-        model="gemini-2.0-flash",
+        model="gemini-3.5-flash",
         instruction="You are a weather assistant. Use the get_weather tool to provide weather information.",
         tools=[get_weather],
         

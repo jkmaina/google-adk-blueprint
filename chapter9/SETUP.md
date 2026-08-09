@@ -36,7 +36,7 @@ This guide helps you set up and run the A2A Protocol code examples from Chapter 
    python basic_a2a_agent.py
    ```
    - Agent will be available at `http://localhost:8080`
-   - Agent card at `http://localhost:8080/.well-known/agent.json`
+   - Agent card at `http://localhost:8080/.well-known/agent-card.json`
 
 2. **Test remote A2A consumption:**
    ```bash
@@ -217,7 +217,7 @@ locust -f tests/load_test.py --host=http://localhost:8080
 
 2. **Validate agent card:**
    ```bash
-   curl http://localhost:8080/.well-known/agent.json | jq
+   curl http://localhost:8080/.well-known/agent-card.json | jq
    ```
 
 3. **Run full diagnostics:**

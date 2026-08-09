@@ -1,8 +1,6 @@
-"""Chapter 10 — validate the 2.1 A2A contract and call a local model agent."""
+"""Chapter 10 — validate the current A2A contract and call a local model agent."""
 
 import asyncio
-import warnings
-
 from google.adk import Agent
 from google.adk.agents.remote_a2a_agent import AGENT_CARD_WELL_KNOWN_PATH, RemoteA2aAgent
 
@@ -11,14 +9,18 @@ from adk_demo import MODEL, execute, trace
 
 async def main() -> None:
     card_url = f"http://127.0.0.1:8001{AGENT_CARD_WELL_KNOWN_PATH}"
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        remote = RemoteA2aAgent(
-            name="remote_researcher",
-            description="Research specialist exposed over A2A.",
-            agent_card=card_url,
-        )
-    trace("a2a", "RemoteA2aAgent discovery contract validated", card=card_url)
+    remote = RemoteA2aAgent(
+        name="remote_researcher",
+        description="Research specialist exposed over A2A.",
+        agent_card=card_url,
+        use_legacy=False,
+    )
+    trace(
+        "a2a",
+        "RemoteA2aAgent discovery contract validated",
+        card=card_url,
+        legacy_transport=False,
+    )
     local = Agent(
         name="a2a_architect",
         model=MODEL,

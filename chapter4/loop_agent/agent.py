@@ -1,47 +1,97 @@
-from google.adk.agents import LlmAgent, LoopAgent, SequentialAgent
-from google.adk.tools.tool_context import ToolContext
+"""A bounded document-refinement cycle built with the ADK Workflow API."""
 
-model="gemini-2.0-flash"
+import os
 
-# Define exit condition tool
-def exit_loop(tool_context: ToolContext):
-    """Call when refinement is complete."""
-    tool_context.actions.escalate = True
-    return {}
- 
-# Define loop agents
-writer_agent = LlmAgent(
+from google.adk import Agent, Context, Event, Workflow
+from google.adk.workflow import node
+
+
+MODEL = os.environ.get("GOOGLE_ADK_MODEL", "gemini-3.5-flash")
+MIN_REVIEWS = 3
+MAX_REVIEWS = 5
+
+
+@node
+def initialize_refinement(ctx: Context, node_input: str) -> str:
+    """Reset per-run state while forwarding the user's request."""
+    ctx.state["review_count"] = 0
+    ctx.state["feedback"] = ""
+    ctx.state["current_draft"] = ""
+    return node_input
+
+
+writer = Agent(
     name="draft_writer",
-    model = model,
-    instruction="Write or refine the document based on {feedback?}.",
-    output_key="current_draft"
-)
- 
-critic_agent = LlmAgent(
-    name="draft_critic",
-    model=model,
-    instruction="""Review {current_draft} minimum three times. 
-    You always suggest improvements.
-    If satisfactory, output 'APPROVED'. 
-    Otherwise, provide specific improvement suggestions.""",
-    output_key="feedback"
-)
- 
-refiner_agent = LlmAgent(
-    name="draft_refiner",
-    model=model,
-    instruction="""Check {feedback}. 
-    If 'APPROVED', call exit_loop tool. 
-    Otherwise, refine the draft.""",
-    tools=[exit_loop],
-    output_key="current_draft"
-)
- 
-# Create refinement loop
-refinement_loop = LoopAgent(
-    name="document_refinement_loop",
-    max_iterations=5,  # Safety limit
-    sub_agents=[writer_agent, critic_agent, refiner_agent]
+    model=MODEL,
+    instruction="Write a concise first draft that satisfies the user's request.",
+    output_key="current_draft",
 )
 
-root_agent = refinement_loop
+critic = Agent(
+    name="draft_critic",
+    model=MODEL,
+    instruction="""Review the current draft from {current_draft}.
+The number of completed earlier reviews is {review_count}.
+Return specific, actionable feedback. Return only 'APPROVED' when the draft
+needs no further changes.
+""",
+    output_key="feedback",
+)
+
+refiner = Agent(
+    name="draft_refiner",
+    model=MODEL,
+    instruction="""Revise the complete draft in {current_draft} using {feedback}.
+Return the complete revised document, not a description of your changes.
+""",
+    output_key="current_draft",
+)
+
+
+@node
+def choose_next_step(ctx: Context) -> Event:
+    """Route to another refinement or finish at the safety limit."""
+    review_count = int(ctx.state.get("review_count", 0)) + 1
+    feedback = str(ctx.state.get("feedback", ""))
+    ctx.state["review_count"] = review_count
+
+    approved = feedback.strip().upper().startswith("APPROVED")
+    finished = (approved and review_count >= MIN_REVIEWS) or (
+        review_count >= MAX_REVIEWS
+    )
+    return Event(
+        output={
+            "review_count": review_count,
+            "approved": approved,
+            "reached_limit": review_count >= MAX_REVIEWS,
+        },
+        route="finish" if finished else "refine",
+    )
+
+
+@node
+def return_final_document(ctx: Context) -> str:
+    """Make the latest draft the workflow's terminal output."""
+    return str(ctx.state.get("current_draft", "No draft was produced."))
+
+
+# The routed edge from choose_next_step makes the cycle conditional, while the
+# review counter keeps that cycle safely bounded.
+root_agent = Workflow(
+    name="document_refinement_workflow",
+    description="Draft, critique, and refine a document up to five times.",
+    edges=[
+        (
+            "START",
+            initialize_refinement,
+            writer,
+            critic,
+            choose_next_step,
+        ),
+        (
+            choose_next_step,
+            {"refine": refiner, "finish": return_final_document},
+        ),
+        (refiner, critic),
+    ],
+)

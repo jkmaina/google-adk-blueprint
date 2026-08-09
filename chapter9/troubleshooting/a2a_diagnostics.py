@@ -11,7 +11,6 @@ import traceback
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, asdict
 from datetime import datetime
-from adk import RemoteA2aAgent
 import httpx
 
 @dataclass
@@ -98,7 +97,7 @@ class A2ADiagnostics:
         start_time = time.time()
         
         try:
-            card_url = f"{agent_url.rstrip('/')}/.well-known/agent.json"
+            card_url = f"{agent_url.rstrip('/')}/.well-known/agent-card.json"
             
             async with httpx.AsyncClient(timeout=10.0) as client:
                 response = await client.get(card_url)
@@ -628,7 +627,10 @@ class A2ADiagnostics:
                 if result.check_name == "connectivity":
                     recommendations.append("Check network connectivity and firewall settings")
                 elif result.check_name == "agent_card":
-                    recommendations.append("Fix agent card structure and ensure it's accessible at /.well-known/agent.json")
+                    recommendations.append(
+                        "Fix the agent card structure and expose it at "
+                        "/.well-known/agent-card.json"
+                    )
                 elif result.check_name == "response_times":
                     recommendations.append("Optimize agent performance to reduce response times")
                 elif result.check_name == "concurrent_requests":

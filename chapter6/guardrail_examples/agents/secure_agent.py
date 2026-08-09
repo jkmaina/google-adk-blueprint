@@ -48,7 +48,7 @@ def create_secure_agent() -> LlmAgent:
     """Create agent with security guardrails."""
     return LlmAgent(
         name="secure_assistant",
-        model="gemini-2.0-flash",
+        model="gemini-3.5-flash",
         instruction="""You are a helpful assistant. Use tools to help users.
 
 Available tools:
